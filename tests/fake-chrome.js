@@ -7,10 +7,10 @@ const root = path.join(__dirname, '..');
 const copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const flush = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 
-function load(files, { store = {}, tabs = [], focused = true, now = '2026-12-12T12:00:00' } = {}) {
+function load(files, { store = {}, tabs = [], focused = true, now = '2026-12-12T12:00:00', session: saved = {} } = {}) {
   const state = { store: copy(store), tabs, focused, now: new Date(now).getTime(), messages: [], updatedTabs: [] };
   const listeners = {};
-  const session = {};
+  const session = copy(saved);
   const intervals = new Map();
   const alarms = new Map();
   let nextId = 1;

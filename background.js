@@ -20,7 +20,16 @@ chrome.windows.onFocusChanged.addListener(() => checkCurrentTab());
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name !== 'limit_reached') return;
   const { tracked } = await chrome.storage.session.get('tracked');
-  if (tracked) await blockTab(tracked.tabId, tracked.domain, 'limit');
+  if (!tracked) return;
+  const { history = {} } = await chrome.storage.local.get('history');
+  const used = history[dayKey()]?.[tracked.domain] || 0;
+  if (used >= LIMIT_SECONDS) return blockTab(tracked.tabId, tracked.domain, 'limit');
+
+  // Not used up (a new day, or this script restarted): keep counting and set the alarm again
+  await checkCurrentTab();
+  if (currentSite === tracked.domain) {
+    chrome.alarms.create('limit_reached', { when: Date.now() + (LIMIT_SECONDS - used) * 1000 });
+  }
 });
 
 chrome.runtime.onMessage.addListener((request) => {
@@ -51,6 +60,7 @@ async function checkNow() {
   if (!tab?.url) return;
   const domain = getDomain(tab.url);
   const { pausedSite } = await chrome.storage.session.get('pausedSite');
+  const { tracked } = await chrome.storage.session.get('tracked'); // outlives a script restart
   await chrome.storage.session.remove('pausedSite');
 
   // Switched sites: stop counting the old one
@@ -64,8 +74,8 @@ async function checkNow() {
     return;
   }
 
-  // Count a visit on arrival, not when returning from another app
-  if (currentSite !== domain && pausedSite !== domain) await trackVisit(domain);
+  // Count a visit on arrival, not when returning from another app or after a restart
+  if (![currentSite, pausedSite, tracked?.domain].includes(domain)) await trackVisit(domain);
 
   if (rule.type === 'always') {
     await stopTracking();
