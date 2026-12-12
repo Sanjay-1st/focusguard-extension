@@ -2,7 +2,7 @@
 
 // Seconds spent on a domain on one date. usageLog also covers today's time counted before history was saved.
 function secondsOn(domain, date, { history = {}, usageLog = {}, lastDate }) {
-  const saved = history[date.toLocaleDateString('en-CA')]?.[domain] || 0;
+  const saved = history[dayKey(date)]?.[domain] || 0;
   const now = new Date();
   const isToday = date.toDateString() === now.toDateString();
   return isToday && lastDate === now.toLocaleDateString() ? Math.max(saved, usageLog[domain] || 0) : saved;

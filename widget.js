@@ -1,6 +1,5 @@
 // Floating countdown for sites on the 5 Min Limit. Time is counted by background.js.
-const LIMIT_SECONDS = 300;
-const domain = location.hostname.replace('www.', '');
+const domain = normalizeDomain(location.hostname);
 let host = null;
 let timeText = null;
 let dragging = false;

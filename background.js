@@ -1,9 +1,10 @@
 // background.js - Analytics & Tracking
 
+importScripts('shared.js');
+
 let currentSite = null;
 let startTime = null;
 let timerInterval = null;
-const LIMIT_SECONDS = 300; // 5 Minutes
 
 // EVENT LISTENERS
 chrome.tabs.onActivated.addListener(checkCurrentTab);
@@ -139,7 +140,7 @@ function getDomain(url) {
   try {
     const u = new URL(url);
     if (!u.protocol.startsWith('http')) return null;
-    return u.hostname.replace('www.', '');
+    return normalizeDomain(u.hostname);
   } catch (e) { return null; }
 }
 

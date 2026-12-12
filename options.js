@@ -98,7 +98,7 @@ async function refreshDashboard() {
     // Usage Data
     const usedSeconds = Math.floor(usage[domain] || 0);
     const minutes = Math.floor(usedSeconds / 60);
-    const percent = Math.min((usedSeconds / 300) * 100, 100);
+    const percent = Math.min((usedSeconds / LIMIT_SECONDS) * 100, 100);
     const visitCount = stats[domain] ? stats[domain].visits : 0;
     
     let statusHTML = '';
@@ -146,9 +146,9 @@ function renderGauges(usage, sites) {
     return;
   }
 
-  const used = d => Math.min(usage[d] || 0, 300);
+  const used = d => Math.min(usage[d] || 0, LIMIT_SECONDS);
   const total = domains.reduce((sum, d) => sum + used(d), 0);
-  const allPercent = Math.round(total / (domains.length * 300) * 100);
+  const allPercent = Math.round(total / (domains.length * LIMIT_SECONDS) * 100);
 
   box.innerHTML = '';
   allBox.innerHTML = !domains.length ? '' : `
@@ -159,12 +159,12 @@ function renderGauges(usage, sites) {
         <div class="column-track"><div class="column-fill" style="height:${allPercent}%"></div></div>
         <strong>${allPercent}%</strong>
       </div>
-      <div class="gauge-note">${formatTime(total)} of ${formatTime(domains.length * 300)}</div>
+      <div class="gauge-note">${formatTime(total)} of ${formatTime(domains.length * LIMIT_SECONDS)}</div>
     </div>`;
 
   all.forEach(domain => {
     const blocked = sites[domain].type === 'always';
-    const percent = blocked ? 100 : Math.round(used(domain) / 300 * 100);
+    const percent = blocked ? 100 : Math.round(used(domain) / LIMIT_SECONDS * 100);
     const gauge = document.createElement('div');
     gauge.className = percent >= 80 ? 'gauge high' : 'gauge';
     gauge.innerHTML = `
@@ -175,7 +175,7 @@ function renderGauges(usage, sites) {
         <path class="fill" d="M10 62 A50 50 0 0 1 110 62" pathLength="100" stroke-dasharray="${percent} 100"/>
         <text x="60" y="60">${blocked ? '' : percent + '%'}</text>
       </svg>
-      <div class="gauge-note">${blocked ? 'Full Block' : percent >= 100 ? 'Limit reached' : formatTime(300 - used(domain)) + ' left'}</div>`;
+      <div class="gauge-note">${blocked ? 'Full Block' : percent >= 100 ? 'Limit reached' : formatTime(LIMIT_SECONDS - used(domain)) + ' left'}</div>`;
     gauge.querySelector('.gauge-name').textContent = domain;
     gauge.querySelector('.gauge-name').title = domain;
     box.appendChild(gauge);
@@ -208,35 +208,13 @@ function renderPeriods(domains, data) {
   }
 }
 
-function formatTime(seconds) {
-  if (seconds < 60) return seconds + "s";
-  const mins = Math.floor(seconds / 60);
-  if (mins < 60) return mins + "m";
-  const hrs = Math.floor(mins / 60);
-  return hrs + "h " + (mins % 60) + "m";
-}
-
 // --- ADD / REMOVE ---
 async function manualAddSite() {
   const input = document.getElementById('newSiteInput');
-  const rawUrl = input.value.trim();
-
-  if (!rawUrl) return;
-
-  const domain = rawUrl.replace(/^https?:\/\//, '').replace('www.', '').split('/')[0];
   const type = document.querySelector('input[name="newSiteType"]:checked').value;
-
-  const data = await chrome.storage.local.get('blockedSites');
-  let blockedSites = data.blockedSites || {};
-
-  blockedSites[domain] = { type: type, addedDate: new Date().toLocaleDateString() };
-
-  await chrome.storage.local.set({ blockedSites });
+  if (!await addRule(input.value, type)) return;
   input.value = '';
-  
-  // Refresh UI & Notify Background
   refreshDashboard();
-  chrome.runtime.sendMessage({ action: "update_rules" });
 }
 
 async function removeSite(domain) {

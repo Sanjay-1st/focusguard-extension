@@ -24,6 +24,8 @@ A Chrome extension (Manifest V3) that blocks or time-limits distracting websites
 ## Files
 - `manifest.json` — extension manifest (Manifest V3)
 - `background.js` — service worker: tracks active tab time, triggers blocking
+- `shared.js` — limit, website names and time format used everywhere
+- `tests/` — run with `node --test`
 - `widget.js` — floating countdown shown on limited sites
 - `theme.css` / `theme.js` — shared colors and dark mode
 - `chart.js` — history chart on the options page

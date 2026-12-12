@@ -16,7 +16,7 @@ function detectUrl() {
       try {
         const url = new URL(tabs[0].url);
         if (url.protocol.startsWith('http')) {
-            const domain = url.hostname.replace('www.', '');
+            const domain = normalizeDomain(url.hostname);
             document.getElementById('siteInput').value = domain;
         }
       } catch (e) { console.log("Invalid URL"); }
@@ -26,19 +26,7 @@ function detectUrl() {
 
 async function addSite(type) {
   const input = document.getElementById('siteInput');
-  const rawUrl = input.value.trim();
-  if (!rawUrl) return;
-
-  const domain = rawUrl.replace(/^https?:\/\//, '').replace('www.', '').split('/')[0];
-  const data = await chrome.storage.local.get('blockedSites');
-  let blockedSites = data.blockedSites || {};
-
-  blockedSites[domain] = {
-    type: type,
-    addedDate: new Date().toLocaleDateString()
-  };
-
-  await chrome.storage.local.set({ blockedSites });
+  if (!await addRule(input.value, type)) return;
   input.value = '';
   loadSites();
 }
