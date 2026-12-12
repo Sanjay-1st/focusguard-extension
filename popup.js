@@ -50,7 +50,7 @@ async function loadSites() {
   list.innerHTML = '';
   
   const keys = Object.keys(sites).reverse().slice(0, 5); // Show last 5
-  if (keys.length === 0) list.innerHTML = '<li style="color:#aaa;">No rules active</li>';
+  if (keys.length === 0) list.innerHTML = '<li style="color:var(--muted);">No rules active</li>';
 
   keys.forEach(domain => {
     const config = sites[domain];

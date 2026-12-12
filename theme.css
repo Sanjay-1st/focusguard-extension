@@ -1,0 +1,12 @@
+/* Colors shared by the settings page, popup and blocked page */
+:root {
+  --bg: #eef1f6; --surface: #ffffff; --sunken: #f4f6fa; --line: #dde2ec;
+  --ink: #172033; --muted: #556077; --accent: #2f55c8; --danger: #b3362b; --used: #2f55c8;
+  --series-1: #2a78d6; --series-2: #1baf7a; --series-3: #eda100; --series-4: #008300; --series-5: #4a3aa7;
+}
+body.dark {
+  --bg: #10141f; --surface: #191f2e; --sunken: #212839; --line: #2e374b;
+  --ink: #e8ecf5; --muted: #a9b3c9; --accent: #3d63d6; --danger: #c0392b; --used: #86a3ff;
+  --series-1: #3987e5; --series-2: #199e70; --series-3: #c98500; --series-4: #008300; --series-5: #9085e9;
+  color-scheme: dark;
+}

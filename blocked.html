@@ -2,30 +2,16 @@
 <html>
 <head>
   <title>FocusGuard Blocked</title>
+  <link rel="stylesheet" href="theme.css">
   <style>
-    body { background-color: #1a252f; color: #ecf0f1; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }
-    h1 { font-size: 2.5rem; margin: 10px 0; font-weight: 300; letter-spacing: 1px; }
-    p { font-size: 1.1rem; color: #95a5a6; margin-bottom: 30px; }
-    
-    .quote-container { margin: 20px 0; padding: 0 20px; font-style: italic; color: #3498db; font-size: 1.4rem; max-width: 700px; line-height: 1.5; }
-    
-    .icon svg { width: 80px; height: 80px; stroke: #e74c3c; stroke-width: 1.5; }
-    
-    .btn-dashboard { 
-      background: transparent; 
-      color: #3498db; 
-      border: 2px solid #3498db; 
-      padding: 12px 30px; 
-      font-size: 1rem; 
-      border-radius: 50px; 
-      cursor: pointer; 
-      transition: 0.2s; 
-      margin-top: 40px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .btn-dashboard:hover { background: #3498db; color: white; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; text-align: center;
+      background: var(--bg); color: var(--ink); font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; }
+    h1 { margin: 10px 0; font-size: 2.5rem; font-weight: 700; }
+    p { margin-bottom: 30px; font-size: 1.1rem; color: var(--muted); }
+    .quote-container { max-width: 700px; margin: 20px 0; padding: 0 20px; color: var(--used); font-size: 1.4rem; font-style: italic; line-height: 1.5; }
+    .icon svg { width: 80px; height: 80px; stroke: var(--danger); stroke-width: 1.5; }
+    .btn-dashboard { margin-top: 40px; padding: 12px 30px; border: none; border-radius: 10px; background: var(--accent); color: white; font: inherit; font-weight: 600; cursor: pointer; }
+    .btn-dashboard:hover { filter: brightness(1.1); }
   </style>
 </head>
 <body>
@@ -45,6 +31,7 @@
 
   <button id="openDashboardBtn" class="btn-dashboard">Go to Dashboard</button>
 
+  <script src="theme.js"></script>
   <script src="blocked.js"></script>
 </body>
 </html>
