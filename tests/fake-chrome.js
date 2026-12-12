@@ -10,6 +10,7 @@ const flush = async () => { for (let i = 0; i < 20; i++) await new Promise((r) =
 function load(files, { store = {}, tabs = [], focused = true, now = '2026-12-12T12:00:00' } = {}) {
   const state = { store: copy(store), tabs, focused, now: new Date(now).getTime(), messages: [], updatedTabs: [] };
   const listeners = {};
+  const session = {};
   const intervals = new Map();
   const alarms = new Map();
   let nextId = 1;
@@ -28,6 +29,11 @@ function load(files, { store = {}, tabs = [], focused = true, now = '2026-12-12T
   const answer = (value, callback) => (callback ? callback(value) : Promise.resolve(value));
   const chrome = {
     storage: {
+      session: {
+        get: async (key) => (key in session ? { [key]: copy(session[key]) } : {}),
+        set: async (values) => { Object.assign(session, copy(values)); },
+        remove: async (key) => { delete session[key]; },
+      },
       local: {
         get: async (keys) => {
           const wanted = keys === null || keys === undefined ? Object.keys(state.store) : [].concat(keys);

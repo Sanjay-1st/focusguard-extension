@@ -2,21 +2,25 @@
 
 importScripts('shared.js');
 
-let currentSite = null;
-let startTime = null;
+let currentSite = null;       // site being counted right now
 let timerInterval = null;
-const ready = migrate(); // tracking waits for this
+let queue = Promise.resolve(); // tab and window events are handled one at a time
+const ready = migrate();       // tracking waits for this
 
 // EVENT LISTENERS
-chrome.tabs.onActivated.addListener(checkCurrentTab);
+chrome.tabs.onActivated.addListener(() => checkCurrentTab());
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === 'complete' && tab.active) {
     checkCurrentTab();
   }
 });
+chrome.windows.onFocusChanged.addListener(() => checkCurrentTab());
 
-chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === 'limit_reached') blockCurrentTab();
+// Backup for the one-second counter, in case the background script was asleep
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name !== 'limit_reached') return;
+  const { tracked } = await chrome.storage.session.get('tracked');
+  if (tracked) await blockTab(tracked.tabId, tracked.domain, 'limit');
 });
 
 chrome.runtime.onMessage.addListener((request) => {
@@ -24,46 +28,59 @@ chrome.runtime.onMessage.addListener((request) => {
 });
 
 // CORE LOGIC
-async function checkCurrentTab() {
-  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tabs.length === 0 || !tabs[0].url) return;
+function checkCurrentTab() {
+  queue = queue.then(checkNow).catch(console.error);
+  return queue;
+}
 
-  const domain = getDomain(tabs[0].url);
-  
-  // Detect if we switched sites (to stop tracking old one)
-  if (currentSite && currentSite !== domain) {
-    await stopTracking();
+async function checkNow() {
+  await ready;
+
+  // Chrome is behind another app: stop counting, and remember the site
+  // (kept in session storage, so it survives the background script sleeping)
+  const { focused } = await chrome.windows.getLastFocused();
+  if (!focused) {
+    if (currentSite) {
+      await chrome.storage.session.set({ pausedSite: currentSite });
+      await stopTracking();
+    }
+    return;
   }
 
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (!tab?.url) return;
+  const domain = getDomain(tab.url);
+  const { pausedSite } = await chrome.storage.session.get('pausedSite');
+  await chrome.storage.session.remove('pausedSite');
+
+  // Switched sites: stop counting the old one
+  if (currentSite && currentSite !== domain) await stopTracking();
   if (!domain) return;
 
-  await ready;
-  const data = await chrome.storage.local.get(['blockedSites', 'history']);
+  const { blockedSites = {}, history = {} } = await chrome.storage.local.get(['blockedSites', 'history']);
+  const rule = blockedSites[domain];
+  if (!rule) {
+    await stopTracking();
+    return;
+  }
 
-  const config = (data.blockedSites || {})[domain];
-  
-  // TRACKING LOGIC: If this is a monitored site (limit or block)
-  if (config) {
-    // If we just arrived at this domain (and weren't already there), count a visit
-    if (currentSite !== domain) {
-      await trackVisit(domain);
-    }
+  // Count a visit on arrival, not when returning from another app
+  if (currentSite !== domain && pausedSite !== domain) await trackVisit(domain);
 
-    if (config.type === 'always') {
-      blockCurrentTab();
-      return;
-    }
+  if (rule.type === 'always') {
+    await stopTracking();
+    await blockTab(tab.id, domain, 'block');
+    return;
+  }
 
-    if (config.type === 'limit') {
-      const used = data.history?.[dayKey()]?.[domain] || 0;
-      const remaining = LIMIT_SECONDS - used;
-
-      if (remaining <= 0) {
-        blockCurrentTab();
-      } else if (currentSite !== domain) {
-        startTracking(domain, remaining);
-      }
-    }
+  const remaining = LIMIT_SECONDS - (history[dayKey()]?.[domain] || 0);
+  if (remaining <= 0) {
+    await stopTracking();
+    await blockTab(tab.id, domain, 'limit');
+  } else if (currentSite !== domain) {
+    await startTracking(domain, tab.id, remaining);
+  } else {
+    await chrome.storage.session.set({ tracked: { tabId: tab.id, domain } }); // another tab, same site
   }
 }
 
@@ -81,31 +98,28 @@ async function trackVisit(domain) {
   await chrome.storage.local.set({ visitLog });
 }
 
-function startTracking(domain, remainingSeconds) {
+async function startTracking(domain, tabId, remainingSeconds) {
+  await stopTracking();
   currentSite = domain;
-  
-  chrome.alarms.clear('limit_reached');
-  if (timerInterval) clearInterval(timerInterval);
-
+  await chrome.storage.session.set({ tracked: { tabId, domain } });
   chrome.alarms.create('limit_reached', { when: Date.now() + (remainingSeconds * 1000) });
 
-  timerInterval = setInterval(() => {
-    remainingSeconds--;
-    if (remainingSeconds <= 0) {
-      clearInterval(timerInterval);
-      return;
+  timerInterval = setInterval(async () => {
+    const total = await saveUsage(domain, 1);
+    if (total >= LIMIT_SECONDS && currentSite === domain) {
+      const { tracked } = await chrome.storage.session.get('tracked');
+      await stopTracking();
+      if (tracked) await blockTab(tracked.tabId, domain, 'limit');
     }
-    saveUsage(domain, 1); 
   }, 1000);
 }
 
 async function stopTracking() {
-  if (timerInterval) {
-    clearInterval(timerInterval);
-    timerInterval = null;
-  }
-  chrome.alarms.clear('limit_reached');
+  clearInterval(timerInterval);
+  timerInterval = null;
   currentSite = null;
+  chrome.alarms.clear('limit_reached');
+  await chrome.storage.session.remove('tracked');
 }
 
 // Adds time to today's total for the domain and returns the new total
@@ -119,12 +133,11 @@ async function saveUsage(domain, amount) {
   return history[day][domain];
 }
 
-function blockCurrentTab() {
-  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    if (tabs.length > 0) {
-      chrome.tabs.update(tabs[0].id, { url: chrome.runtime.getURL("blocked.html") });
-    }
-  });
+// Redirects the tab, but only if it is still on that site
+async function blockTab(tabId, domain, reason) {
+  const tab = await chrome.tabs.get(tabId).catch(() => null);
+  if (!tab?.url || getDomain(tab.url) !== domain) return;
+  await chrome.tabs.update(tabId, { url: chrome.runtime.getURL("blocked.html") + '?reason=' + reason });
 }
 
 function getDomain(url) {
