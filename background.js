@@ -123,7 +123,7 @@ async function stopTracking() {
 
 async function saveUsage(domain, amount) {
   // 1. Update Daily Limit Log
-  const data = await chrome.storage.local.get(['usageLog', 'stats']);
+  const data = await chrome.storage.local.get(['usageLog', 'stats', 'history']);
   const usageLog = data.usageLog || {};
   usageLog[domain] = (usageLog[domain] || 0) + amount;
   
@@ -132,7 +132,15 @@ async function saveUsage(domain, amount) {
   if (!stats[domain]) stats[domain] = { visits: 1, totalTime: 0, lastVisit: Date.now() };
   stats[domain].totalTime += amount;
 
-  await chrome.storage.local.set({ usageLog, stats });
+  // 3. Per-day history for the daily / weekly / monthly table (never wiped by the daily reset)
+  const history = data.history || {};
+  const day = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
+  history[day] = history[day] || {};
+  history[day][domain] = (history[day][domain] || 0) + amount;
+  // Keep a little over a year, enough for the monthly chart
+  Object.keys(history).sort().slice(0, -400).forEach(old => delete history[old]);
+
+  await chrome.storage.local.set({ usageLog, stats, history });
 }
 
 function blockCurrentTab() {

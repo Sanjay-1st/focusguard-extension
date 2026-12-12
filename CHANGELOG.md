@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Time per website is now saved per day, kept for 400 days.
 - Popup and blocked page use one shared color theme with dark mode support.
 
 ## [2.1.0] - 2026-11-06
