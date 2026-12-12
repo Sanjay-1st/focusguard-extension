@@ -8,7 +8,7 @@ function renderRules(sites, data) {
   tbody.innerHTML = '';
 
   if (Object.keys(sites).length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px; color:#6b777c;">No rules active. Add a site above!</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">No rules active. Add a site above!</td></tr>';
     return;
   }
 
@@ -27,28 +27,29 @@ function renderRules(sites, data) {
     
     let statusHTML = '';
     if (config.type === 'always') {
-      statusHTML = '<span style="color:#fff; font-weight:bold; background:var(--danger); padding:4px 8px; border-radius:4px;">Blocked</span>';
+      statusHTML = '<span class="badge-blocked">Blocked</span>';
     } else {
-      const color = percent >= 100 ? '#e74c3c' : '#27ae60';
       statusHTML = `
-        <div style="display:flex; align-items:center;">
-          <div class="progress-bg"><div class="progress-fill" style="width:${percent}%; background:${color}"></div></div>
-          <span style="font-size:12px; color:#5f6c72; font-weight:600;">${minutes}m / 5m</span>
+        <div class="progress-row">
+          <div class="progress-bg"><div class="progress-fill"></div></div>
+          <span>${minutes}m / 5m</span>
         </div>
       `;
     }
 
     tr.innerHTML = `
-      <td style="font-weight:600;"></td>
+      <td class="site-name"></td>
       <td><span class="seg" role="radiogroup">
         <label><input type="radio" value="always" ${config.type === 'always' ? 'checked' : ''}><span>Full Block</span></label>
         <label><input type="radio" value="limit" ${config.type === 'limit' ? 'checked' : ''}><span>5 Min Limit</span></label>
       </span></td>
       <td>${statusHTML}</td>
-      <td style="text-align:center;">${visitCount}</td>
+      <td class="visits">${visitCount}</td>
       <td><button class="btn-delete">Remove</button></td>
     `;
     tr.cells[0].textContent = domain;
+    const fill = tr.querySelector('.progress-fill');
+    if (fill) fill.style.width = `${percent}%`;
     tr.querySelector('.seg').setAttribute('aria-label', `Rule type for ${domain}`);
     tr.querySelectorAll('input').forEach(input => input.setAttribute('name', `type-${domain}`));
     tr.querySelector('.btn-delete').setAttribute('data-domain', domain);

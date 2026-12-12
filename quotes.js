@@ -20,14 +20,14 @@ async function renderQuotes() {
   list.innerHTML = '';
 
   if (quotes.length === 0) {
-    list.innerHTML = '<p style="text-align:center; color:#6b777c; margin-top:20px;">No custom quotes. Default quotes will appear.</p>';
+    list.innerHTML = '<p class="quote-empty">No custom quotes. Default quotes will appear.</p>';
     return;
   }
 
   quotes.forEach((quote, index) => {
     const div = document.createElement('div');
     div.className = 'quote-item';
-    div.innerHTML = `<span style="font-style:italic; color:#555;"></span> <button class="btn-delete" data-index="${index}">Delete</button>`;
+    div.innerHTML = `<span></span> <button class="btn-delete" data-index="${index}">Delete</button>`;
     div.querySelector('span').textContent = `"${quote}"`;
     list.appendChild(div);
   });
