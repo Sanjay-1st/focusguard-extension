@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupDarkMode();
   // Re-render as time and visits change, so the table stays current
   chrome.storage.onChanged.addListener((changes) => {
-    if (changes.usageLog || changes.stats || changes.blockedSites) refreshDashboard();
+    if (changes.history || changes.visitLog || changes.blockedSites) refreshDashboard();
   });
   
   document.getElementById('addNewSiteBtn').addEventListener('click', manualAddSite);
@@ -51,25 +51,15 @@ function setupNavigation() {
 
 // --- MAIN DASHBOARD LOGIC ---
 async function refreshDashboard() {
-  const data = await chrome.storage.local.get(['blockedSites', 'usageLog', 'stats', 'history', 'lastDate']);
+  const data = await chrome.storage.local.get(['blockedSites', 'history', 'visitLog']);
   const sites = data.blockedSites || {};
-  const usage = data.usageLog || {};
-  const stats = data.stats || {};
+  const usage = data.history?.[dayKey()] || {};     // seconds today, by domain
+  const visits = data.visitLog?.[dayKey()] || {};   // visits today, by domain
   
   // 1. Calculate Stats
-  let totalV = 0;
-  let totalSeconds = 0;
-  let topSiteName = '-';
-  let maxVisits = -1;
-
-  for (const [domain, s] of Object.entries(stats)) {
-    totalV += s.visits;
-    totalSeconds += s.totalTime;
-    if (s.visits > maxVisits) {
-      maxVisits = s.visits;
-      topSiteName = domain;
-    }
-  }
+  const totalV = Object.values(visits).reduce((a, b) => a + b, 0);
+  const totalSeconds = Object.values(usage).reduce((a, b) => a + b, 0);
+  const topSiteName = Object.keys(visits).sort((a, b) => visits[b] - visits[a])[0] || '-';
 
   document.getElementById('totalVisits').innerText = totalV;
   document.getElementById('totalTime').innerText = formatTime(totalSeconds);
@@ -90,7 +80,7 @@ async function refreshDashboard() {
 
   // Most time spent today first, then most visited
   const ranked = Object.entries(sites).sort(([a], [b]) =>
-    (usage[b] || 0) - (usage[a] || 0) || (stats[b]?.visits || 0) - (stats[a]?.visits || 0));
+    (usage[b] || 0) - (usage[a] || 0) || (visits[b] || 0) - (visits[a] || 0));
 
   for (const [domain, config] of ranked) {
     const tr = document.createElement('tr');
@@ -99,7 +89,7 @@ async function refreshDashboard() {
     const usedSeconds = Math.floor(usage[domain] || 0);
     const minutes = Math.floor(usedSeconds / 60);
     const percent = Math.min((usedSeconds / LIMIT_SECONDS) * 100, 100);
-    const visitCount = stats[domain] ? stats[domain].visits : 0;
+    const visitCount = visits[domain] || 0;
     
     let statusHTML = '';
     if (config.type === 'always') {

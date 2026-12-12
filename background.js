@@ -5,6 +5,7 @@ importScripts('shared.js');
 let currentSite = null;
 let startTime = null;
 let timerInterval = null;
+const ready = migrate(); // tracking waits for this
 
 // EVENT LISTENERS
 chrome.tabs.onActivated.addListener(checkCurrentTab);
@@ -36,8 +37,8 @@ async function checkCurrentTab() {
 
   if (!domain) return;
 
-  const data = await chrome.storage.local.get(['blockedSites', 'usageLog', 'lastDate', 'stats']);
-  checkDailyReset(data);
+  await ready;
+  const data = await chrome.storage.local.get(['blockedSites', 'history']);
 
   const config = (data.blockedSites || {})[domain];
   
@@ -45,7 +46,7 @@ async function checkCurrentTab() {
   if (config) {
     // If we just arrived at this domain (and weren't already there), count a visit
     if (currentSite !== domain) {
-      trackVisit(domain, data.stats || {});
+      await trackVisit(domain);
     }
 
     if (config.type === 'always') {
@@ -54,7 +55,7 @@ async function checkCurrentTab() {
     }
 
     if (config.type === 'limit') {
-      const used = (data.usageLog || {})[domain] || 0;
+      const used = data.history?.[dayKey()]?.[domain] || 0;
       const remaining = LIMIT_SECONDS - used;
 
       if (remaining <= 0) {
@@ -66,17 +67,18 @@ async function checkCurrentTab() {
   }
 }
 
-async function trackVisit(domain, currentStats) {
-  // Initialize stats for this domain if missing
-  if (!currentStats[domain]) {
-    currentStats[domain] = { visits: 0, totalTime: 0, lastVisit: Date.now() };
-  }
-  
-  // Increment visit count
-  currentStats[domain].visits += 1;
-  currentStats[domain].lastVisit = Date.now();
-  
-  await chrome.storage.local.set({ stats: currentStats });
+// Keep a little over a year, enough for the monthly chart
+function prune(log) {
+  Object.keys(log).sort().slice(0, -400).forEach(old => delete log[old]);
+}
+
+async function trackVisit(domain) {
+  const { visitLog = {} } = await chrome.storage.local.get('visitLog');
+  const day = dayKey();
+  visitLog[day] = visitLog[day] || {};
+  visitLog[day][domain] = (visitLog[day][domain] || 0) + 1;
+  prune(visitLog);
+  await chrome.storage.local.set({ visitLog });
 }
 
 function startTracking(domain, remainingSeconds) {
@@ -106,26 +108,15 @@ async function stopTracking() {
   currentSite = null;
 }
 
+// Adds time to today's total for the domain and returns the new total
 async function saveUsage(domain, amount) {
-  // 1. Update Daily Limit Log
-  const data = await chrome.storage.local.get(['usageLog', 'stats', 'history']);
-  const usageLog = data.usageLog || {};
-  usageLog[domain] = (usageLog[domain] || 0) + amount;
-  
-  // 2. Update Long-term Stats
-  const stats = data.stats || {};
-  if (!stats[domain]) stats[domain] = { visits: 1, totalTime: 0, lastVisit: Date.now() };
-  stats[domain].totalTime += amount;
-
-  // 3. Per-day history for the daily / weekly / monthly table (never wiped by the daily reset)
-  const history = data.history || {};
-  const day = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
+  const { history = {} } = await chrome.storage.local.get('history');
+  const day = dayKey();
   history[day] = history[day] || {};
   history[day][domain] = (history[day][domain] || 0) + amount;
-  // Keep a little over a year, enough for the monthly chart
-  Object.keys(history).sort().slice(0, -400).forEach(old => delete history[old]);
-
-  await chrome.storage.local.set({ usageLog, stats, history });
+  prune(history);
+  await chrome.storage.local.set({ history });
+  return history[day][domain];
 }
 
 function blockCurrentTab() {
@@ -144,11 +135,30 @@ function getDomain(url) {
   } catch (e) { return null; }
 }
 
-function checkDailyReset(data) {
-  const today = new Date().toLocaleDateString();
-  if (data.lastDate !== today) {
-    // Reset limits but KEEP stats if you want long-term history
-    // For now, we reset everything daily to keep it simple
-    chrome.storage.local.set({ usageLog: {}, stats: {}, lastDate: today });
+// Moves data saved by version 2.2.0 and earlier into the per-day logs. Safe to run again.
+async function migrate() {
+  const old = await chrome.storage.local.get(['usageLog', 'stats', 'lastDate', 'blockedSites', 'history', 'visitLog']);
+
+  if (old.blockedSites) {
+    const blockedSites = Object.fromEntries(
+      Object.entries(old.blockedSites).map(([name, rule]) => [normalizeDomain(name) || name, rule]));
+    await chrome.storage.local.set({ blockedSites });
   }
+
+  // Only numbers from today are still worth keeping
+  if (old.lastDate === new Date().toLocaleDateString()) {
+    const history = old.history || {}, visitLog = old.visitLog || {};
+    const day = dayKey();
+    history[day] = history[day] || {};
+    visitLog[day] = visitLog[day] || {};
+    for (const [domain, seconds] of Object.entries(old.usageLog || {})) {
+      history[day][domain] = Math.max(history[day][domain] || 0, seconds);
+    }
+    for (const [domain, s] of Object.entries(old.stats || {})) {
+      visitLog[day][domain] = Math.max(visitLog[day][domain] || 0, s.visits || 0);
+    }
+    await chrome.storage.local.set({ history, visitLog });
+  }
+
+  await chrome.storage.local.remove(['usageLog', 'stats', 'lastDate']);
 }

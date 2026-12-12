@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Fixed
+- A new day starts from zero; yesterday's time can no longer block a site.
 - Adding a rule from the popup takes effect at once.
 - Website names typed with capital letters or a full address now match.
 

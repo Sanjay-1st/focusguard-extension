@@ -35,8 +35,8 @@ function makeDraggable(box) {
 }
 
 async function renderWidget() {
-  const { blockedSites = {}, usageLog = {}, darkMode, widgetPos = { right: 20, bottom: 20 } } =
-    await chrome.storage.local.get(['blockedSites', 'usageLog', 'darkMode', 'widgetPos']);
+  const { blockedSites = {}, history = {}, darkMode, widgetPos = { right: 20, bottom: 20 } } =
+    await chrome.storage.local.get(['blockedSites', 'history', 'darkMode', 'widgetPos']);
 
   if (blockedSites[domain]?.type !== 'limit') {
     host?.remove();
@@ -64,7 +64,7 @@ async function renderWidget() {
     makeDraggable(root.querySelector('.box'));
   }
 
-  const left = Math.max(LIMIT_SECONDS - (usageLog[domain] || 0), 0);
+  const left = Math.max(LIMIT_SECONDS - (history[dayKey()]?.[domain] || 0), 0);
   timeText.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   timeText.parentElement.classList.toggle('low', left <= 60);
   timeText.parentElement.classList.toggle('dark', !!darkMode);
@@ -72,7 +72,7 @@ async function renderWidget() {
 }
 
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.usageLog || changes.blockedSites || changes.darkMode || changes.widgetPos) renderWidget();
+  if (changes.history || changes.blockedSites || changes.darkMode || changes.widgetPos) renderWidget();
 });
 window.addEventListener('resize', renderWidget);
 renderWidget();

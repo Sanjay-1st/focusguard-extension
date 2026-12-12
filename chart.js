@@ -1,11 +1,8 @@
 // History chart on the dashboard: stacked columns, lines, or a calendar heatmap
 
-// Seconds spent on a domain on one date. usageLog also covers today's time counted before history was saved.
-function secondsOn(domain, date, { history = {}, usageLog = {}, lastDate }) {
-  const saved = history[dayKey(date)]?.[domain] || 0;
-  const now = new Date();
-  const isToday = date.toDateString() === now.toDateString();
-  return isToday && lastDate === now.toLocaleDateString() ? Math.max(saved, usageLog[domain] || 0) : saved;
+// Seconds spent on a domain on one date
+function secondsOn(domain, date, { history = {} }) {
+  return history[dayKey(date)]?.[domain] || 0;
 }
 
 const daysAgo = (n) => {
