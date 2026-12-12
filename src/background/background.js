@@ -1,6 +1,6 @@
 // background.js - Analytics & Tracking
 
-importScripts('shared.js');
+importScripts('../shared/shared.js');
 
 let currentSite = null;       // site being counted right now
 let timerInterval = null;
@@ -147,7 +147,7 @@ async function saveUsage(domain, amount) {
 async function blockTab(tabId, domain, reason) {
   const tab = await chrome.tabs.get(tabId).catch(() => null);
   if (!tab?.url || getDomain(tab.url) !== domain) return;
-  await chrome.tabs.update(tabId, { url: chrome.runtime.getURL("blocked.html") + '?reason=' + reason });
+  await chrome.tabs.update(tabId, { url: chrome.runtime.getURL("src/blocked/blocked.html") + '?reason=' + reason });
 }
 
 function getDomain(url) {

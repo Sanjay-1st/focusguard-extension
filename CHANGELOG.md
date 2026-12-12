@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Split the dashboard script into smaller files.
+- Grouped the extension files into folders under `src/`.
 - Moved the dashboard styles into their own file.
 
 ### Removed

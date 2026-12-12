@@ -7,7 +7,7 @@ const NONE = -1;
 
 // A browser with one YouTube tab open and a 5 minute rule for it
 async function open({ used = 0, type = 'limit' } = {}) {
-  const fake = load(['background.js'], {
+  const fake = load(['src/background/background.js'], {
     tabs: [{ id: 1, url: 'https://youtube.com/', active: true }],
     store: { blockedSites: { 'youtube.com': { type } }, history: { [TODAY]: { 'youtube.com': used } } },
   });
@@ -42,11 +42,11 @@ test('blocks on the last second', async () => {
   const fake = await open({ used: 299 });
   await fake.advance(1);
   assert.equal(seconds(fake), 300);
-  assert.equal(fake.updatedTabs.at(-1)?.url, 'chrome-extension://focusguard/blocked.html?reason=limit');
+  assert.equal(fake.updatedTabs.at(-1)?.url, 'chrome-extension://focusguard/src/blocked/blocked.html?reason=limit');
 });
 
 test('two events at once: one counter, one visit', async () => {
-  const fake = load(['background.js'], {
+  const fake = load(['src/background/background.js'], {
     tabs: [{ id: 1, url: 'https://youtube.com/', active: true }],
     store: { blockedSites: { 'youtube.com': { type: 'limit' } }, history: { [TODAY]: { 'youtube.com': 0 } } },
   });
@@ -70,7 +70,7 @@ test('changed to Full Block blocks the open tab', async () => {
   const fake = await open();
   fake.store.blockedSites = { 'youtube.com': { type: 'always' } };
   await fake.fire('runtime.onMessage', { action: 'update_rules' });
-  assert.equal(fake.updatedTabs.at(-1)?.url, 'chrome-extension://focusguard/blocked.html?reason=block');
+  assert.equal(fake.updatedTabs.at(-1)?.url, 'chrome-extension://focusguard/src/blocked/blocked.html?reason=block');
 });
 
 test('alarm spares another site', async () => {
@@ -81,7 +81,7 @@ test('alarm spares another site', async () => {
 });
 
 test('a new day is not blocked by yesterday\'s alarm', async () => {
-  const fake = load(['background.js'], {
+  const fake = load(['src/background/background.js'], {
     now: '2026-12-12T23:59:30',
     tabs: [{ id: 1, url: 'https://youtube.com/', active: true }],
     store: { blockedSites: { 'youtube.com': { type: 'limit' } }, history: { [TODAY]: { 'youtube.com': 250 } } },
@@ -94,7 +94,7 @@ test('a new day is not blocked by yesterday\'s alarm', async () => {
 });
 
 test('alarm after a restart resumes counting without a new visit', async () => {
-  const fake = load(['background.js'], {
+  const fake = load(['src/background/background.js'], {
     session: { tracked: { tabId: 1, domain: 'youtube.com' } },
     tabs: [{ id: 1, url: 'https://youtube.com/', active: true }],
     store: { blockedSites: { 'youtube.com': { type: 'limit' } }, history: { [TODAY]: { 'youtube.com': 100 } },

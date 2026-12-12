@@ -81,8 +81,11 @@ function load(files, { store = {}, tabs = [], focused = true, now = '2026-12-12T
     clearInterval: (id) => intervals.delete(id),
   };
   const ctx = vm.createContext(sandbox);
-  const run = (file) => vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
-  sandbox.importScripts = (...names) => names.forEach(run);
+  const run = (file) => {
+    // Like Chrome, importScripts paths start from the folder of the script
+    sandbox.importScripts = (...names) => names.forEach((name) => run(path.posix.join(path.posix.dirname(file), name)));
+    vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
+  };
   files.forEach(run);
 
   // Moves the clock one second at a time, running interval callbacks
