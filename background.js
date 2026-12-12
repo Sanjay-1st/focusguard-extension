@@ -85,7 +85,6 @@ function startTracking(domain, remainingSeconds) {
   if (timerInterval) clearInterval(timerInterval);
 
   chrome.alarms.create('limit_reached', { when: Date.now() + (remainingSeconds * 1000) });
-  updateBadge(remainingSeconds);
 
   timerInterval = setInterval(() => {
     remainingSeconds--;
@@ -93,22 +92,8 @@ function startTracking(domain, remainingSeconds) {
       clearInterval(timerInterval);
       return;
     }
-    updateBadge(remainingSeconds);
     saveUsage(domain, 1); 
   }, 1000);
-}
-
-function updateBadge(seconds) {
-  let text = "";
-  let color = "#27ae60";
-  if (seconds > 60) {
-    text = Math.ceil(seconds / 60) + "m";
-  } else {
-    text = seconds + "s";
-    color = "#e74c3c";
-  }
-  chrome.action.setBadgeText({ text: text });
-  chrome.action.setBadgeBackgroundColor({ color: color });
 }
 
 async function stopTracking() {
@@ -118,7 +103,6 @@ async function stopTracking() {
   }
   chrome.alarms.clear('limit_reached');
   currentSite = null;
-  chrome.action.setBadgeText({ text: "" });
 }
 
 async function saveUsage(domain, amount) {

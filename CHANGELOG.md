@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Floating countdown on pages that have the 5 Min Limit. It can be dragged anywhere and remembers its position. The extension now needs access to web pages.
 - History chart on the dashboard: columns, line or calendar heatmap, by day, week or month.
 - Table of time spent per website for today, the last 7 days and the last 30 days.
 - Dashboard gauges: a half-circle for each website and a column for all 5 Min Limits together.
@@ -16,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Popup and blocked page use one shared color theme with dark mode support.
 
 ### Changed
+- The countdown on the toolbar icon was replaced by the on-page timer.
 - Redesigned settings page: menu in the top bar and a three-column dashboard that fits wide screens.
 - Higher text contrast, visible keyboard focus and a layout that adapts to narrow windows.
 - Rules are sorted by time spent today and update live.

@@ -14,6 +14,7 @@ A Chrome extension (Manifest V3) that blocks or time-limits distracting websites
 - `storage` — persist blocked/limited site rules and usage stats locally
 - `alarms` — trigger the block once a site's time limit is reached
 - `activeTab` — read the current tab's URL for auto-fill
+- Content script on all `http`/`https` pages — show the floating countdown on limited sites
 
 ## How to load it (development)
 1. Open `chrome://extensions`
@@ -23,6 +24,7 @@ A Chrome extension (Manifest V3) that blocks or time-limits distracting websites
 ## Files
 - `manifest.json` — extension manifest (Manifest V3)
 - `background.js` — service worker: tracks active tab time, triggers blocking
+- `widget.js` — floating countdown shown on limited sites
 - `theme.css` / `theme.js` — shared colors and dark mode
 - `chart.js` — history chart on the options page
 - `popup.html` / `popup.js` — toolbar popup UI for adding sites
