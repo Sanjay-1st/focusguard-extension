@@ -43,7 +43,8 @@ async function loadSites() {
   keys.forEach(domain => {
     const config = sites[domain];
     const li = document.createElement('li');
-    li.innerHTML = `<b>${domain}</b> <span>${config.type === 'limit' ? '5m Limit' : 'Blocked'}</span>`;
+    li.innerHTML = `<b></b> <span>${config.type === 'limit' ? '5m Limit' : 'Blocked'}</span>`;
+    li.querySelector('b').textContent = domain;
     list.appendChild(li);
   });
 }

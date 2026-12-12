@@ -105,15 +105,19 @@ async function refreshDashboard() {
     }
 
     tr.innerHTML = `
-      <td style="font-weight:600;">${domain}</td>
-      <td><span class="seg" role="radiogroup" aria-label="Rule type for ${domain}">
-        <label><input type="radio" name="type-${domain}" value="always" ${config.type === 'always' ? 'checked' : ''}><span>Full Block</span></label>
-        <label><input type="radio" name="type-${domain}" value="limit" ${config.type === 'limit' ? 'checked' : ''}><span>5 Min Limit</span></label>
+      <td style="font-weight:600;"></td>
+      <td><span class="seg" role="radiogroup">
+        <label><input type="radio" value="always" ${config.type === 'always' ? 'checked' : ''}><span>Full Block</span></label>
+        <label><input type="radio" value="limit" ${config.type === 'limit' ? 'checked' : ''}><span>5 Min Limit</span></label>
       </span></td>
       <td>${statusHTML}</td>
       <td style="text-align:center;">${visitCount}</td>
-      <td><button class="btn-delete" data-domain="${domain}">Remove</button></td>
+      <td><button class="btn-delete">Remove</button></td>
     `;
+    tr.cells[0].textContent = domain;
+    tr.querySelector('.seg').setAttribute('aria-label', `Rule type for ${domain}`);
+    tr.querySelectorAll('input').forEach(input => input.setAttribute('name', `type-${domain}`));
+    tr.querySelector('.btn-delete').setAttribute('data-domain', domain);
     tr.querySelector('.seg').addEventListener('change', (e) => updateRule(domain, e.target.value));
     tbody.appendChild(tr);
   }
@@ -258,7 +262,8 @@ async function renderQuotes() {
   quotes.forEach((quote, index) => {
     const div = document.createElement('div');
     div.className = 'quote-item';
-    div.innerHTML = `<span style="font-style:italic; color:#555;">"${quote}"</span> <button class="btn-delete" data-index="${index}">Delete</button>`;
+    div.innerHTML = `<span style="font-style:italic; color:#555;"></span> <button class="btn-delete" data-index="${index}">Delete</button>`;
+    div.querySelector('span').textContent = `"${quote}"`;
     list.appendChild(div);
   });
 
