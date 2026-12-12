@@ -1,121 +1,267 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FocusGuard Dashboard</title>
+  <link rel="stylesheet" href="theme.css">
   <style>
-    body { font-family: 'Segoe UI', sans-serif; background: #f4f6f8; margin: 0; padding: 0; color: #2c3e50; }
-    
-    .sidebar { width: 250px; background: #ffffff; height: 100vh; position: fixed; padding: 30px; border-right: 1px solid #eee; display: flex; flex-direction: column; }
-    .brand { font-size: 24px; font-weight: bold; color: #2c3e50; display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
-    
-    .nav-item { padding: 12px 15px; margin-bottom: 5px; cursor: pointer; border-radius: 8px; font-weight: 500; color: #7f8c8d; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
-    .nav-item:hover, .nav-item.active { background: #eaf2f8; color: #3498db; }
-    
-    .main-content { margin-left: 310px; padding: 40px; max-width: 900px; }
-    
-    /* Stats Cards */
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
-    .stat-box { background: linear-gradient(135deg, #fff 0%, #f9fcff 100%); padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; border: 1px solid #eef2f7; }
-    .stat-number { font-size: 32px; font-weight: bold; color: #3498db; margin: 10px 0; }
-    .stat-label { font-size: 12px; color: #95a5a6; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
-    
-    .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px; }
-    h2 { margin-top: 0; font-size: 18px; margin-bottom: 20px; color: #2c3e50; }
-    
-    /* Input Group */
-    .input-row { display: flex; gap: 10px; }
-    input[type="text"] { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; outline: none; transition: 0.2s; }
-    input[type="text"]:focus { border-color: #3498db; }
-    
-    .btn { padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; color: white; transition: 0.2s; }
-    .btn-primary { background: #3498db; }
-    .btn-primary:hover { background: #2980b9; transform: translateY(-1px); }
-    
-    /* Table */
-    table { width: 100%; border-collapse: separate; border-spacing: 0; }
-    th { text-align: left; background: #f8f9fa; padding: 15px; font-weight: 600; color: #7f8c8d; font-size: 13px; border-bottom: 2px solid #eee; }
-    td { padding: 15px; border-bottom: 1px solid #eee; font-size: 14px; vertical-align: middle; }
-    tr:last-child td { border-bottom: none; }
-    
-    .progress-bg { width: 100px; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
-    .progress-fill { height: 100%; background: #27ae60; }
-    
-    .btn-delete { background: #fff0f0; color: #e74c3c; border: 1px solid #ffcccc; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
-    .btn-delete:hover { background: #e74c3c; color: white; border-color: #e74c3c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; }
 
-    .quote-item { padding: 15px; background: #fcfcfc; border: 1px solid #eee; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; min-height: 60px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
+    .tabs { display: flex; gap: 24px; align-self: stretch; margin-left: auto; }
+    .nav-item { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 2px; border: none; border-bottom: 3px solid transparent; border-top: 3px solid transparent; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+    .nav-item:hover { color: var(--ink); }
+    .nav-item.active { color: var(--ink); border-bottom-color: var(--accent); }
+    .icon { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+    .theme-toggle { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); cursor: pointer; }
+    .theme-toggle:hover { background: var(--sunken); color: var(--ink); }
+    .theme-toggle input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .theme-toggle:has(input:focus-visible) { outline: 2px solid var(--used); }
+    .theme-toggle .icon { width: 20px; height: 20px; }
+    .theme-toggle .sun, body.dark .theme-toggle .moon { display: none; }
+    body.dark .theme-toggle .sun { display: block; }
+
+    .main-content { max-width: 920px; margin: 0 auto; padding: 32px 24px 48px; }
+    h1 { margin: 0 0 16px; font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; font-size: 28px; line-height: 1.2; }
+    h2 { margin: 0 0 16px; font-size: 17px; }
+
+    .card, .stats-grid { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+    .card { padding: 24px; margin-bottom: 24px; }
+
+    .stats-grid { display: grid; grid-template-columns: 1.6fr 1fr 1.4fr; margin-bottom: 24px; }
+    .stat-box { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 20px 24px; border-left: 1px solid var(--line); }
+    .stat-box:first-child { border-left: none; }
+    .stat-label { color: var(--muted); }
+    .stat-number { font-size: 28px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .stat-box:first-child .stat-number { font-size: 56px; line-height: 1.1; }
+    #topSite { font-size: 20px !important; }
+
+    .input-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    input[type="text"] { flex: 1 1 220px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunken); color: var(--ink); font: inherit; }
+    .btn { min-height: 40px; padding: 8px 20px; border: none; border-radius: 10px; color: white; font: inherit; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--accent); }
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .seg { display: inline-flex; flex-shrink: 0; gap: 4px; padding: 4px; background: var(--sunken); border-radius: 10px; white-space: nowrap; }
+    .seg label { display: flex; cursor: pointer; }
+    .seg input { position: absolute; opacity: 0; }
+    .seg span { display: flex; align-items: center; min-height: 30px; padding: 2px 12px; border-radius: 7px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .seg input:checked + span { background: var(--accent); color: white; }
+    .seg input[value="always"]:checked + span { background: var(--danger); }
+    .seg input:focus-visible + span, :focus-visible { outline: 2px solid var(--used); outline-offset: 2px; }
+
+    tfoot td { border-bottom: none; border-top: 1px solid var(--line); font-weight: 700; }
+    #periodTable td, #periodTotal td { font-variant-numeric: tabular-nums; }
+    .chart-empty { margin: 0; color: var(--muted); }
+
+    .gauges { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
+    .gauge { width: 140px; text-align: center; }
+    .gauge-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .gauge-value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .gauge-note { color: var(--muted); font-size: 12px; }
+    .gauge svg { display: block; width: 100%; }
+    .gauge path { fill: none; stroke-width: 12; }
+    .gauge .track { stroke: var(--line); }
+    .gauge .fill { stroke: var(--used); }
+    .gauge text { fill: var(--ink); font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .gauge.high .fill { stroke: var(--danger); }
+    .column { display: flex; justify-content: center; align-items: center; gap: 8px; height: 130px; margin: 8px 0; }
+    .column-scale { display: flex; flex-direction: column; justify-content: space-between; height: 100%; color: var(--muted); font-size: 11px; }
+    .column-track { display: flex; align-items: flex-end; width: 24px; height: 100%; background: var(--line); }
+    .column-fill { width: 100%; background: var(--used); }
+    .gauge.high .column-fill { background: var(--danger); }
+
+    /* Half circles at the top of the card, the all-limits column at the bottom */
+    .col-left { display: flex; flex-direction: column; }
+    .col-left > * { flex-shrink: 0; }
+    .all-limits { display: flex; justify-content: center; margin-top: auto; padding-top: 24px; }
+
+    .history-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .history-head h2 { margin: 0 auto 0 0; }
+    .seg.hidden { display: none; }
+    #historyChart { min-height: 200px; }
+    #historyChart svg { display: block; }
+    #historyChart text { fill: var(--muted); font-size: 11px; }
+    #historyChart .grid { stroke: var(--line); }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-item i { width: 10px; height: 10px; border-radius: 3px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { padding: 8px 12px; text-align: left; color: var(--muted); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--line); }
+    td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--sunken); }
+
+    /* One block per minute of the 5-minute limit */
+    .progress-bg { display: inline-block; width: 130px; height: 14px; margin-right: 10px; overflow: hidden; vertical-align: middle; background: var(--line);
+      -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 27px); mask-image: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 27px); }
+    .progress-fill { height: 100%; background: var(--used) !important; }
+    .progress-bg + span { color: var(--muted) !important; white-space: nowrap; }
+
+    .btn-delete { min-height: 30px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-delete:hover { border-color: var(--danger); background: var(--danger); color: white; }
+
+    .quote-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .quote-item:last-child { border-bottom: none; }
+    .quote-item span { color: var(--ink) !important; }
+
     .hidden { display: none; }
-    .icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .stat-box { border-left: none; border-top: 1px solid var(--line); }
+      .stat-box:first-child { border-top: none; }
+      .main-content { padding: 24px 16px; }
+    }
+
+    /* Wide screens: three columns that fit the window; a long list scrolls inside its own column */
+    @media (min-width: 1100px) {
+      body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+      .main-content { flex: 1; min-height: 0; width: 100%; max-width: none; padding: 16px 24px; overflow: auto; }
+      #sectionQuotes { max-width: 872px; margin: 0 auto; }
+      #sectionDashboard:not(.hidden) { display: grid; height: 100%; gap: 16px; grid-template-columns: 300px minmax(0, 1fr) 340px;
+        grid-template-rows: auto minmax(200px, 1fr); grid-template-areas: 'left center stats' 'left center right'; }
+      .stats-grid { grid-area: stats; margin: 0; grid-template-columns: 1fr 1.6fr; }
+      .stat-box:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+      .stat-box:nth-child(2) { border-left: none; }
+      .stat-box { padding: 10px 20px; }
+      .stat-box:first-child .stat-number { font-size: 34px; }
+      .stat-number { font-size: 22px; }
+      #sectionDashboard .card { min-height: 0; margin: 0; padding: 16px; overflow: auto; }
+      .col-left { grid-area: left; }
+      .center-col { grid-area: center; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+      .center-col .col-center { flex: 0 1 auto; }
+      .center-col .history { flex: 0 0 auto; }
+      .col-right { grid-area: right; }
+      .gauges { gap: 16px; justify-content: space-around; align-items: flex-start; }
+      .gauge { width: 120px; }
+      th, td { padding: 8px 6px; }
+      td { overflow-wrap: anywhere; }
+      .seg span { padding: 2px 8px; white-space: nowrap; }
+      .progress-bg { width: 92px; margin-right: 6px; -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 16px, transparent 16px 19px); mask-image: repeating-linear-gradient(90deg, #000 0 16px, transparent 16px 19px); }
+    }
+
+    /* Room for it: the rules table keeps its full 872px and the side columns share the rest */
+    @media (min-width: 1520px) {
+      #sectionDashboard:not(.hidden) { grid-template-columns: minmax(280px, 1fr) 872px minmax(280px, 1fr); }
+      #sectionDashboard .col-center { padding: 24px; }
+      .col-center th { padding: 8px 12px; }
+      .col-center td { padding: 12px; }
+      .col-center .seg span { padding: 2px 12px; }
+      .col-center .progress-bg { width: 130px; margin-right: 10px; -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 27px); mask-image: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 27px); }
+    }
   </style>
 </head>
 <body>
 
-  <div class="sidebar">
+  <header class="topbar">
     <div class="brand">
-      <img src="icon.png" width="28"> FocusGuard
+      <img src="icon.png" width="24" alt=""> FocusGuard
     </div>
     
-    <div class="nav-item active" id="menuDashboard">
+    <nav class="tabs">
+    <button type="button" class="nav-item active" id="menuDashboard">
       <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
       Dashboard
-    </div>
-    <div class="nav-item" id="menuQuotes">
+    </button>
+    <button type="button" class="nav-item" id="menuQuotes">
       <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
       Quotes
-    </div>
-  </div>
+    </button>
+    </nav>
+    <label class="theme-toggle" title="Toggle dark mode">
+      <input type="checkbox" role="switch" id="darkToggle" aria-label="Dark mode">
+      <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+      <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+    </label>
+  </header>
 
-  <div class="main-content">
+  <main class="main-content">
     
     <!-- DASHBOARD SECTION (Merged) -->
     <div id="sectionDashboard">
-      <h1 style="margin-bottom: 30px;">Overview</h1>
       
       <!-- 1. Stats Row -->
       <div class="stats-grid">
         <div class="stat-box">
-          <div class="stat-label">Total Visits</div>
-          <div class="stat-number" id="totalVisits">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Time Wasted Today</div>
+          <div class="stat-label">Time wasted</div>
           <div class="stat-number" id="totalTime">0m</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Most Visited</div>
+          <div class="stat-label">Visits</div>
+          <div class="stat-number" id="totalVisits">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Most visited</div>
           <div class="stat-number" id="topSite" style="font-size: 18px; word-break: break-all;">-</div>
         </div>
       </div>
 
-      <!-- 2. Add Site -->
-      <div class="card">
-        <h2>Add New Rule</h2>
-        <div class="input-row">
-          <input type="text" id="newSiteInput" placeholder="Enter domain (e.g. youtube.com)">
-          <select id="newSiteType" style="padding: 12px; border-radius: 8px; border: 1px solid #ddd; background: white; cursor: pointer;">
-            <option value="limit">5 Min Limit</option>
-            <option value="always">Block Forever</option>
-          </select>
-          <button id="addNewSiteBtn" class="btn btn-primary">Add Rule</button>
-        </div>
+      <div class="card col-left">
+        <h2>Limit used today</h2>
+        <div id="gauges" class="gauges"></div>
+        <div id="allLimits" class="all-limits"></div>
       </div>
 
-      <!-- 3. Active Rules Table -->
-      <div class="card">
-        <h2>Active Rules & Usage</h2>
-        <table>
+      <div class="card col-right">
+        <h2>Time spent</h2>
+        <div class="table-wrap"><table>
+          <thead>
+            <tr><th>Website</th><th>Today</th><th>7 days</th><th>30 days</th></tr>
+          </thead>
+          <tbody id="periodTable"></tbody>
+          <tfoot id="periodTotal"></tfoot>
+        </table></div>
+      </div>
+
+      <!-- 2. Add Site -->
+      <div class="center-col">
+      <div class="card col-center">
+        <h2>Your rules</h2>
+        <div class="input-row">
+          <input type="text" id="newSiteInput" aria-label="Website domain" placeholder="Enter domain (e.g. youtube.com)">
+          <span class="seg" role="radiogroup" aria-label="Rule type">
+            <label><input type="radio" name="newSiteType" value="always"><span>Full Block</span></label>
+            <label><input type="radio" name="newSiteType" value="limit" checked><span>5 Min Limit</span></label>
+          </span>
+          <button id="addNewSiteBtn" class="btn btn-primary">Add rule</button>
+        </div>
+
+        <div class="table-wrap"><table>
           <thead>
             <tr>
               <th>Website</th>
-              <th>Rule Type</th>
-              <th>Today's Progress</th>
-              <th>Total Visits</th>
-              <th>Action</th>
+              <th>Rule</th>
+              <th>Used today</th>
+              <th>Visits</th>
+              <th></th>
             </tr>
           </thead>
           <tbody id="rulesTable"></tbody>
-        </table>
+        </table></div>
+      </div>
+      <div class="card history">
+        <div class="history-head">
+          <h2>History</h2>
+          <span class="seg" role="radiogroup" aria-label="Time period" id="periodSwitch">
+              <label><input type="radio" name="chartPeriod" value="day" checked><span>Daily</span></label>
+              <label><input type="radio" name="chartPeriod" value="week"><span>Weekly</span></label>
+              <label><input type="radio" name="chartPeriod" value="month"><span>Monthly</span></label>
+          </span>
+          <span class="seg" role="radiogroup" aria-label="Chart type">
+              <label><input type="radio" name="chartType" value="columns" checked><span>Columns</span></label>
+              <label><input type="radio" name="chartType" value="line"><span>Line</span></label>
+              <label><input type="radio" name="chartType" value="heat"><span>Heatmap</span></label>
+          </span>
+        </div>
+        <div id="historyChart"></div>
+        <div id="historyLegend" class="legend"></div>
+      </div>
       </div>
     </div>
 
@@ -125,7 +271,7 @@
       <div class="card">
         <h2>Add New Quote</h2>
         <div class="input-row">
-          <input type="text" id="newQuoteInput" placeholder="Type a motivational quote...">
+          <input type="text" id="newQuoteInput" aria-label="Motivational quote" placeholder="Type a motivational quote...">
           <button id="addQuoteBtn" class="btn btn-primary">Save Quote</button>
         </div>
       </div>
@@ -135,8 +281,9 @@
       </div>
     </div>
 
-  </div>
+  </main>
 
+  <script src="chart.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

@@ -7,8 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- History chart on the dashboard: columns, line or calendar heatmap, by day, week or month.
+- Table of time spent per website for today, the last 7 days and the last 30 days.
+- Dashboard gauges: a half-circle for each website and a column for all 5 Min Limits together.
+- Dark mode toggle on the settings page; the choice is remembered.
+- Change an existing rule by clicking 5 Min Limit or Full Block.
 - Time per website is now saved per day, kept for 400 days.
 - Popup and blocked page use one shared color theme with dark mode support.
+
+### Changed
+- Redesigned settings page: menu in the top bar and a three-column dashboard that fits wide screens.
+- Higher text contrast, visible keyboard focus and a layout that adapts to narrow windows.
+- Rules are sorted by time spent today and update live.
+- Removing a rule or quote now asks for confirmation.
 
 ## [2.1.0] - 2026-11-06
 ### Added

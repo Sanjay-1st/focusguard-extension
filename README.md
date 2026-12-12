@@ -24,6 +24,7 @@ A Chrome extension (Manifest V3) that blocks or time-limits distracting websites
 - `manifest.json` — extension manifest (Manifest V3)
 - `background.js` — service worker: tracks active tab time, triggers blocking
 - `theme.css` / `theme.js` — shared colors and dark mode
+- `chart.js` — history chart on the options page
 - `popup.html` / `popup.js` — toolbar popup UI for adding sites
 - `options.html` / `options.js` — full options page
 - `blocked.html` / `blocked.js` — the page shown when a site is blocked
