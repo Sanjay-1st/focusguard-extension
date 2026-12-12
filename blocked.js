@@ -1,14 +1,15 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  
-  // 1. Open Dashboard Button Logic
+  // background.js says why the site was stopped
+  const blocked = new URLSearchParams(location.search).get('reason') === 'block';
+  document.getElementById('reasonText').innerText = blocked ? 'This website is blocked.' : 'You have reached your limit.';
+
   document.getElementById('openDashboardBtn').addEventListener('click', () => {
-    // Open Dashboard
     chrome.runtime.openOptionsPage();
     // Close this blocked tab to clean up
     window.close();
   });
 
-  // 2. Load Quotes (Same as before)
+  // Show one of the user's quotes, or a default one
   const data = await chrome.storage.local.get('customQuotes');
   const customQuotes = data.customQuotes || [];
 

@@ -6,7 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.2.1] - 2026-12-12
 ### Fixed
+- The block page says whether a site is fully blocked or its limit is used up.
 - A new day starts from zero; yesterday's time can no longer block a site.
 - Time counts only while Chrome is focused, and a site is blocked on its last second.
 - Website names and quotes show as plain text, not as HTML.
@@ -16,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Split the dashboard script into smaller files.
 - Moved the dashboard styles into their own file.
+
+### Removed
+- The `activeTab` permission, which was not needed.
 
 ## [2.2.0] - 2026-12-12
 ### Added

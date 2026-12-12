@@ -6,14 +6,13 @@ A Chrome extension (Manifest V3) that blocks or time-limits distracting websites
 - Add a site from the popup — either **block it entirely** or **limit it to 5 minutes/day**
 - Auto-detects the domain of your current tab for quick adding
 - Tracks time spent per domain via a background service worker
-- Once the daily limit is hit, the tab is redirected to a block page with a countdown
+- Once the daily limit is hit, the tab is redirected to a block page that says why and shows a quote
 - Options page for managing rules beyond the popup's quick-add list
 
 ## Permissions used
 - `tabs` — detect and track the active tab's domain
 - `storage` — persist blocked/limited site rules and usage stats locally
 - `alarms` — trigger the block once a site's time limit is reached
-- `activeTab` — read the current tab's URL for auto-fill
 - Content script on all `http`/`https` pages — show the floating countdown on limited sites
 
 ## How to load it (development)
@@ -25,12 +24,15 @@ A Chrome extension (Manifest V3) that blocks or time-limits distracting websites
 - `manifest.json` — extension manifest (Manifest V3)
 - `background.js` — service worker: tracks active tab time, triggers blocking
 - `shared.js` — limit, website names and time format used everywhere
-- `tests/` — run with `node --test`
+- `tests/` — automated tests; run them with `node --test`
 - `widget.js` — floating countdown shown on limited sites
 - `theme.css` / `theme.js` — shared colors and dark mode
 - `chart.js` — history chart on the options page
 - `popup.html` / `popup.js` — toolbar popup UI for adding sites
-- `options.html` / `options.js` — full options page
+- `options.html` / `options.js` / `options.css` — full options page: menu, totals and styles
+- `rules.js` — rules table on the options page: add, change, remove
+- `gauges.js` — limit gauges and time spent table
+- `quotes.js` — custom quotes
 - `blocked.html` / `blocked.js` — the page shown when a site is blocked
 
 ## Status
