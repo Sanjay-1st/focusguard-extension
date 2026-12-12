@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adding a rule from the popup takes effect at once.
 - Website names typed with capital letters or a full address now match.
 
+### Changed
+- Split the dashboard script into smaller files.
+
 ## [2.2.0] - 2026-12-12
 ### Added
 - Floating countdown on pages that have the 5 Min Limit. It can be dragged anywhere and remembers its position. The extension now needs access to web pages.
