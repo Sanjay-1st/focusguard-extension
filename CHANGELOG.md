@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+_Nothing yet._
+
+## [2.2.0] - 2026-12-12
 ### Added
 - Floating countdown on pages that have the 5 Min Limit. It can be dragged anywhere and remembers its position. The extension now needs access to web pages.
 - History chart on the dashboard: columns, line or calendar heatmap, by day, week or month.

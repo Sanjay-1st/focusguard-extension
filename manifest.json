@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FocusGuard",
-  "version": "2.1",
+  "version": "2.2",
   "description": "Website blocker with visual countdown.",
   "permissions": [
     "tabs",
